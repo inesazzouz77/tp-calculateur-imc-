@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur d'IMC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to bottom right, #6a5acd, #9370db);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+            max-width: 480px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 1.9em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #34495e;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #6a5acd;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(to right, #6a5acd, #9370db);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.05em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(106, 90, 205, 0.3);
+        }
+
+        #resultat {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+
+        .imc-valeur {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .imc-categorie {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        /* Couleurs selon catégories */
+        .maigreur {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .maigreur .imc-valeur {
+            color: #17a2b8;
+        }
+
+        .normal {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .normal .imc-valeur {
+            color: #28a745;
+        }
+
+        .surpoids {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+
+        .surpoids .imc-valeur {
+            color: #e89b00;
+        }
+
+        .obesite {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+
+        .obesite .imc-valeur {
+            color: #dc3545;
+        }
+
+        .obesite-severe {
+            background: #f5c6cb;
+            border-left: 4px solid #bd2130;
+        }
+
+        .obesite-severe .imc-valeur {
+            color: #bd2130;
+        }
+
+        .obesite-morbide {
+            background: #e7d6e8;
+            border-left: 4px solid #6f2c72;
+        }
+
+        .obesite-morbide .imc-valeur {
+            color: #6f2c72;
+        }
+
+        .erreur {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Calculateur d'IMC</h1>
+        
+        <form id="formulaireIMC">
+            <div class="form-group">
+                <label for="taille">Taille (en mètres) :</label>
+                <input type="number" id="taille" step="0.01" placeholder="Exemple : 1.75" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="poids">Poids (en kg) :</label>
+                <input type="number" id="poids" step="0.1" placeholder="Exemple : 70" required>
+            </div>
+            
+            <button type="submit">Calculer</button>
+        </form>
+        
+        <div id="resultat"></div>
+    </div>
+
+    <script>
+        // Sélection des éléments
+        const formulaire = document.getElementById('formulaireIMC');
+        const zoneResultat = document.getElementById('resultat');
+
+        // Gestion de la soumission du formulaire
+        formulaire.addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            // Récupération des valeurs saisies
+            const taille = parseFloat(document.getElementById('taille').value);
+            const poids = parseFloat(document.getElementById('poids').value);
+            
+            // Vérification des valeurs
+            if (poids <= 0 || taille <= 0) {
+                montrerResultat('', '', 'Les valeurs doivent être supérieures à 0', 'erreur');
+                return;
+            }
+            
+            if (taille > 3) {
+                montrerResultat('', '', 'La taille doit être en mètres (ex: 1.75)', 'erreur');
+                return;
+            }
+            
+            // Calcul de l'IMC
+            const imc = poids / (taille * taille);
+            
+            // Détermination de la catégorie
+            let categorie = '';
+            let classeCSS = '';
+            
+            if (imc < 18.5) {
+                categorie = 'Maigreur';
+                classeCSS = 'maigreur';
+            } else if (imc >= 18.5 && imc < 25) {
+                categorie = 'Corpulence normale';
+                classeCSS = 'normal';
+            } else if (imc >= 25 && imc < 30) {
+                categorie = 'Surpoids';
+                classeCSS = 'surpoids';
+            } else if (imc >= 30 && imc < 35) {
+                categorie = 'Obésité modérée';
+                classeCSS = 'obesite';
+            } else if (imc >= 35 && imc < 40) {
+                categorie = 'Obésité sévère';
+                classeCSS = 'obesite-severe';
+            } else {
+                categorie = 'Obésité morbide';
+                classeCSS = 'obesite-morbide';
+            }
+            
+            // Affichage
+            montrerResultat(imc.toFixed(1), categorie, '', classeCSS);
+        });
+
+        // Fonction d'affichage du résultat
+        function montrerResultat(valeurIMC, categorie, messageErreur, classe) {
+            zoneResultat.className = classe;
+            
+            if (messageErreur) {
+                zoneResultat.innerHTML = '<p>' + messageErreur + '</p>';
+            } else {
+                zoneResultat.innerHTML = 
+                    '<div class="imc-valeur">' + valeurIMC + '</div>' +
+                    '<div class="imc-categorie">' + categorie + '</div>';
+            }
+            
+            zoneResultat.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
